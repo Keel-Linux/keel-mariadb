@@ -44,8 +44,8 @@ incoming() {
     run ! grep -q ':12320' "$SERVICES"
 }
 
-@test "services: Webmin, SSH and MariaDB, for both address families" {
-    [ "$(grep -c '^Webmin: ' "$SERVICES")" -eq 2 ]
+@test "services: SSH and MariaDB for both address families, the access network once" {
+    [ "$(grep -c '^Admin: ' "$SERVICES")" -eq 1 ]
     [ "$(grep -c '^SSH/SFTP: ' "$SERVICES")" -eq 2 ]
     [ "$(grep -c '^MariaDB: ' "$SERVICES")" -eq 2 ]
 }
