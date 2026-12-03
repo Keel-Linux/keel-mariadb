@@ -1,7 +1,6 @@
-Webmin:     https://[$ipaddr6]:12321
+Admin:      the access network: confconsole, Instance, Admin access
 SSH/SFTP:   root@$ipaddr6 (port 22)
 MariaDB:    mysql --user=admin --host=::1 --protocol=TCP --password
 
-Webmin:     https://$ipaddr:12321
 SSH/SFTP:   root@$ipaddr (port 22)
 MariaDB:    mysql --user=admin --host=127.0.0.1 --protocol=TCP --password
