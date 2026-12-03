@@ -290,9 +290,13 @@ code=""
 db_port_answers() {
     timeout 5 bash -c 'exec 3<>"/dev/tcp/$0/$1"' "$1" "$BT_DB_PORT" 2>/dev/null
 }
+# Asked on the loopback of the machine, not from outside: Webmin answers
+# only on the access network of the administrators (decision 0098,
+# keel-core 0.1.5), so the firewall of a node with a mode drops 12321 from
+# the host of the test, and a curl from outside waits for ever.
 webmin_answers() {
-    code=$(curl -6 -k -s -o /dev/null -w '%{http_code}' \
-        "https://[$1]:$BT_WEBMIN_PORT/" || true)
+    code=$(lxc attach "$1" -- curl -k -s --max-time 10 -o /dev/null -w '%{http_code}' \
+        "https://127.0.0.1:$BT_WEBMIN_PORT/" 2>/dev/null || true)
     [ "$code" = 200 ] || [ "$code" = 401 ]
 }
 for ((i = 0; i < node_count; i++)); do
@@ -341,8 +345,8 @@ for ((i = 0; i < node_count; i++)); do
     # The panel core carries, with the module this layer adds to it.
     status=$(lxc attach "$container" -- dpkg-query -W -f '${Status}' "$BT_WEBMIN_MODULE" 2>/dev/null || true)
     bt_module_verdict "$BT_WEBMIN_MODULE" "$status"
-    bt_wait_for "$BT_TIMEOUT" "$BT_INTERVAL" "webmin on https://[$addr]:$BT_WEBMIN_PORT/" \
-        webmin_answers "$addr"
+    bt_wait_for "$BT_TIMEOUT" "$BT_INTERVAL" "webmin on https://127.0.0.1:$BT_WEBMIN_PORT/ of $container" \
+        webmin_answers "$container"
     bt_webmin_verdict "$code"
 
     # No drift between the declared description and the booted root. This
